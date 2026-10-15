@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.Common;
-using System.Text;
+﻿
 
 namespace Projectboard.Domain.Entities
 {
@@ -11,7 +8,7 @@ namespace Projectboard.Domain.Entities
         private readonly List<ActivityEntry> _activity = new();
 
         public Guid Id { get; private set; }
-        public string Name { get; private set; }
+        public string Name { get; private set; } = "New Column";
         public Guid OwnerId { get; private set; }
         public DateTime CreatedAt { get; private set; }
 
@@ -67,6 +64,13 @@ namespace Projectboard.Domain.Entities
             if (column.IsFixed) throw new InvalidOperationException("The fixed Done column cannot be removed.");
 
             _columns.Remove(column);
+        }
+        public void RenameColumn(Guid columnId, string title)
+        {
+            var column = _columns.FirstOrDefault(c => c.Id == columnId)
+                ?? throw new InvalidOperationException("Column does not belong to this board.");
+
+            column.Rename(title);
         }
 
         public void LogActivity(string message, Guid authorId, string authorName)

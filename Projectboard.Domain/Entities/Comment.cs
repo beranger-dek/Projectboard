@@ -9,8 +9,8 @@ namespace Projectboard.Domain.Entities
         public Guid Id { get; private set; }
         public Guid CardId { get; private set; }
         public Guid AuthorId { get; private set; }
-        public string AuthorName { get; private set; } // denormalized snapshot, so renaming a user later doesn't rewrite history
-        public string Text { get; private set; }
+        public string AuthorName { get; private set; } = string.Empty; // denormalized snapshot, so renaming a user later doesn't rewrite history
+        public string Text { get; private set; } = string.Empty;
         public DateTime CreatedAt { get; private set; }
 
         private Comment() { } // EF Core

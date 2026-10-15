@@ -10,7 +10,7 @@ namespace Projectboard.Domain.Entities
 
         public Guid Id { get; private set; }
         public Guid BoardId { get; private set; }
-        public string Title { get; private set; }
+        public string Title { get; private set; } = string.Empty;
         public int Order { get; private set; }
         public bool IsFixed { get; private set; } // true only for the Done column — can't be renamed or deleted
 

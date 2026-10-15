@@ -19,7 +19,7 @@ namespace Projectboard.Domain.Entities
 
         public Guid Id { get; private set; }
         public Guid ColumnId { get; private set; }
-        public string Title { get; private set; }
+        public string Title { get; private set; } = "New card";
         public string Description { get; private set; } = string.Empty;
         public DateTime? DueDate { get; private set; }
         public Priority Priority { get; private set; } = Priority.Medium;

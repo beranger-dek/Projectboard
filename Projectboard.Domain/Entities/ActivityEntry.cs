@@ -8,9 +8,9 @@ namespace Projectboard.Domain.Entities
     {
         public Guid Id { get; private set; }
         public Guid BoardId { get; private set; }
-        public string Message { get; private set; }
+        public string Message { get; private set; } = string.Empty;
         public Guid AuthorId { get; private set; }
-        public string AuthorName { get; private set; } // denormalized snapshot, same reasoning as Comment
+        public string AuthorName { get; private set; } = string.Empty; // denormalized snapshot, same reasoning as Comment
         public DateTime CreatedAt { get; private set; }
 
         private ActivityEntry() { } // EF Core
