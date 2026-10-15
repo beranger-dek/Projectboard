@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Projectboard.Api/Projectboard.Api.csproj" />
+  <Project Path="Projectboard.Application/Projectboard.Application.csproj" />
+  <Project Path="Projectboard.Domain/Projectboard.Domain.csproj" />
+  <Project Path="Projectboard.Infrastructure/Projectboard.Infrastructure.csproj" />
+  <Project Path="Projectboard.Tools/Projectboard.Tools.csproj" />
+</Solution>
