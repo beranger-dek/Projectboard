@@ -19,6 +19,10 @@ namespace Projectboard.Application.Errors
             "Board.ColumnNotFound",
             "Column not found.");
 
+        public static Error CardNotFound => Error.Create(
+            "Board.CardNotFound",
+            "Card not found.");
+
         public static Error ColumnLimitReached => Error.Create(
             "Board.ColumnLimitReached",
             "Maximum of 4 columns reached (not counting Done).");

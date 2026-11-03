@@ -5,7 +5,7 @@ using Projectboard.Tools.Results;
 
 namespace Projectboard.Application.Features.Board.Commands.AddColumn
 {
-    public class AddColumnHandler : ICommandHandler<AddColumnCommand>
+    public class AddColumnHandler : ICommandHandler<AddColumnCommand, Guid>
     {
         private readonly IBoardRepository _boardRepository;
 
@@ -14,27 +14,21 @@ namespace Projectboard.Application.Features.Board.Commands.AddColumn
             _boardRepository = boardRepository;
         }
 
-        public Result Handle(AddColumnCommand command)
+        public Result<Guid> Handle(AddColumnCommand command)
         {
             var board = _boardRepository.GetById(command.BoardId);
-            if (board is null)
-            {
-                return BoardErrors.NotFound;
-            }
-            if (board.OwnerId != command.RequestingUserId)
-            {
-                return BoardErrors.NotOwner;
-            }
+            if (board is null) return BoardErrors.NotFound;
+            if (board.OwnerId != command.RequestingUserId) return BoardErrors.NotOwner;
 
-            if (board.Columns.Count(c => !c.IsFixed) >= 4)
-            {
-                return BoardErrors.ColumnLimitReached;
-            }
+            var regularColumnCount = board.Columns.Count(c => !c.IsFixed);
+            if (regularColumnCount >= 4) return BoardErrors.ColumnLimitReached;
 
-            board.AddColumn(command.ColumnName);
+            var column = board.AddColumn(command.Title);
+            board.LogActivity($"created column \"{command.Title}\"", command.RequestingUserId, command.RequestingUserName, "");
+
             _boardRepository.SaveChanges();
 
-            return Result.Success();
+            return Result<Guid>.Success(column.Id);
         }
     }
 }

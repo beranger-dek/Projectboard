@@ -73,7 +73,7 @@ namespace Projectboard.Domain.Entities
             column.Rename(title);
         }
 
-        public void LogActivity(string message, Guid authorId, string authorName)
+        public void LogActivity(string message, Guid authorId, string authorName, string v)
         {
             _activity.Insert(0, ActivityEntry.Create(Id, message, authorId, authorName));
 

@@ -1,9 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Projectboard.Tools.CommandQuerySeparation;
 using Projectboard.Tools.Results;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Projectboard.Infrastructure.Cqs
 {
