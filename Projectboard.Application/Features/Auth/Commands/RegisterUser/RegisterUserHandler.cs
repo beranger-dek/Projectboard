@@ -4,14 +4,16 @@ using Projectboard.Application.Interfaces;
 using Projectboard.Domain.Entities;
 using Projectboard.Tools.CommandQuerySeparation;
 using Projectboard.Tools.Results;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Projectboard.Application.Features.Auth.Commands.RegisterUser
 {
     public class RegisterUserHandler : ICommandHandler<RegisterUserCommand, AuthResultDto>
     {
+        private static readonly string[] AvatarColors =
+        {
+            "#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6"
+        };
+
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly ITokenService _tokenService;
@@ -35,13 +37,14 @@ namespace Projectboard.Application.Features.Auth.Commands.RegisterUser
             }
 
             var passwordHash = _passwordHasher.Hash(command.Password);
-            var user = User.Create(command.Name, command.Email, passwordHash);
+            var avatarColor = AvatarColors[Random.Shared.Next(AvatarColors.Length)];
+            var user = User.Create(command.Name, command.Email, passwordHash, avatarColor);
 
             _userRepository.Add(user);
             _userRepository.SaveChanges();
 
             var token = _tokenService.GenerateToken(user);
-            var dto = new AuthResultDto(token, new UserDto(user.Id, user.Name, user.Email));
+            var dto = new AuthResultDto(token, new UserDto(user.Id, user.Name, user.Email, user.AvatarColor));
 
             return Result<AuthResultDto>.Success(dto);
         }

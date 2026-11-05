@@ -33,6 +33,7 @@ using Projectboard.Application.Features.Board.Queries.GetBoardMembers;
 using Projectboard.Application.Features.Board.Commands.AddComment;
 using Projectboard.Application.Features.Board.Commands.DeleteComment;
 using Projectboard.Application.Features.Board.Commands.SeedDemoBoard;
+using Projectboard.Application.Features.Users.Commands.UpdateProfile;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -102,6 +103,7 @@ builder.Services.AddScoped<IQueryHandler<GetBoardMembersQuery, List<Projectboard
 builder.Services.AddScoped<ICommandHandler<AddCommentCommand, Guid>, AddCommentHandler>();
 builder.Services.AddScoped<ICommandHandler<DeleteCommentCommand>, DeleteCommentHandler>();
 builder.Services.AddScoped<ICommandHandler<SeedDemoBoardCommand, Guid>, SeedDemoBoardHandler>();
+builder.Services.AddScoped<ICommandHandler<UpdateProfileCommand>, UpdateProfileHandler>();
 
 // JWT auth
 var jwtSection = builder.Configuration.GetSection("Jwt");

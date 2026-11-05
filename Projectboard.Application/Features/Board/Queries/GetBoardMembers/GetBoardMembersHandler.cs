@@ -26,7 +26,7 @@ namespace Projectboard.Application.Features.Board.Queries.GetBoardMembers
             var members = board.Members
                 .Select(m => _userRepository.GetById(m.UserId))
                 .Where(u => u is not null)
-                .Select(u => new UserDto(u!.Id, u.Name, u.Email))
+                .Select(u => new UserDto(u!.Id, u.Name, u.Email, u.AvatarColor))
                 .ToList();
 
             return Result<List<UserDto>>.Success(members);
