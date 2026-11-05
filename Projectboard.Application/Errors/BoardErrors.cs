@@ -15,6 +15,10 @@ namespace Projectboard.Application.Errors
             "Board.NotOwner",
             "You don't have access to this board.");
 
+        public static Error NotAMember => Error.Create(
+            "Board.NotAMember",
+            "You don't have access to this board.");
+
         public static Error ColumnNotFound => Error.Create(
             "Board.ColumnNotFound",
             "Column not found.");
@@ -23,12 +27,16 @@ namespace Projectboard.Application.Errors
             "Board.CardNotFound",
             "Card not found.");
 
-        public static Error ColumnLimitReached => Error.Create(
-            "Board.ColumnLimitReached",
-            "Maximum of 4 columns reached (not counting Done).");
-
         public static Error CannotModifyFixedColumn => Error.Create(
             "Board.CannotModifyFixedColumn",
             "The Done column can't be renamed or deleted.");
+
+        public static Error CommentNotFound => Error.Create(
+            "Board.CommentNotFound",
+            "Comment not found.");
+
+        public static Error NotCommentAuthor => Error.Create(
+            "Board.NotCommentAuthor",
+            "You can only delete your own comments.");
     }
 }

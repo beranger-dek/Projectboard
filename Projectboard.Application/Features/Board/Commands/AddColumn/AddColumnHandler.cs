@@ -18,13 +18,10 @@ namespace Projectboard.Application.Features.Board.Commands.AddColumn
         {
             var board = _boardRepository.GetById(command.BoardId);
             if (board is null) return BoardErrors.NotFound;
-            if (board.OwnerId != command.RequestingUserId) return BoardErrors.NotOwner;
-
-            var regularColumnCount = board.Columns.Count(c => !c.IsFixed);
-            if (regularColumnCount >= 4) return BoardErrors.ColumnLimitReached;
+            if (!board.HasAccess(command.RequestingUserId)) return BoardErrors.NotAMember;
 
             var column = board.AddColumn(command.Title);
-            board.LogActivity($"created column \"{command.Title}\"", command.RequestingUserId, command.RequestingUserName, "");
+            board.LogActivity($"created column \"{command.Title}\"", command.RequestingUserId, command.RequestingUserName);
 
             _boardRepository.SaveChanges();
 

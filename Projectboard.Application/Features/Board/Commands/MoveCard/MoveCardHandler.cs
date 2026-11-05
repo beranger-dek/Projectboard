@@ -18,7 +18,7 @@ namespace Projectboard.Application.Features.Board.Commands.MoveCard
         {
             var board = _boardRepository.GetById(command.BoardId);
             if (board is null) return BoardErrors.NotFound;
-            if (board.OwnerId != command.RequestingUserId) return BoardErrors.NotOwner;
+            if (!board.HasAccess(command.RequestingUserId)) return BoardErrors.NotAMember;
 
             var sourceColumn = board.Columns.FirstOrDefault(c => c.Id == command.SourceColumnId);
             if (sourceColumn is null) return BoardErrors.ColumnNotFound;
@@ -35,7 +35,7 @@ namespace Projectboard.Application.Features.Board.Commands.MoveCard
             if (sourceColumn.Id != targetColumn.Id)
             {
                 board.LogActivity($"moved \"{card.Title}\" from {sourceColumn.Title} to {targetColumn.Title}",
-                    command.RequestingUserId, command.RequestingUserName, "");
+                    command.RequestingUserId, command.RequestingUserName);
             }
 
             _boardRepository.SaveChanges();

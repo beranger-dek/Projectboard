@@ -26,6 +26,13 @@ using Projectboard.Infrastructure.Data.Repositories;
 using Projectboard.Infrastructure.Security;
 using Projectboard.Tools.CommandQuerySeparation;
 using System.Text;
+using Projectboard.Application.Features.Board.Commands.CreateBoardInvite;
+using Projectboard.Application.Features.Board.Commands.RespondToInvite;
+using Projectboard.Application.Features.Board.Queries.GetPendingInvitesForUser;
+using Projectboard.Application.Features.Board.Queries.GetBoardMembers;
+using Projectboard.Application.Features.Board.Commands.AddComment;
+using Projectboard.Application.Features.Board.Commands.DeleteComment;
+using Projectboard.Application.Features.Board.Commands.SeedDemoBoard;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,7 +40,23 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.SecuritySchemeType.ApiKey,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = Microsoft.OpenApi.ParameterLocation.Header,
+        Description = "Enter: Bearer {your token}",
+    });
+
+    options.AddSecurityRequirement(document => new Microsoft.OpenApi.OpenApiSecurityRequirement
+    {
+        [new Microsoft.OpenApi.OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
+    });
+});
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -44,6 +67,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IBoardRepository, BoardRepository>();
+builder.Services.AddScoped<IBoardInviteRepository, BoardInviteRepository>();
 
 // Security
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
@@ -71,6 +95,13 @@ builder.Services.AddScoped<ICommandHandler<MoveCardCommand>, MoveCardHandler>();
 builder.Services.AddScoped<ICommandHandler<UpdateCardCommand>, UpdateCardHandler>();
 builder.Services.AddScoped<ICommandHandler<AssignUserToCardCommand>, AssignUserToCardHandler>();
 builder.Services.AddScoped<ICommandHandler<UnassignUserFromCardCommand>, UnassignUserFromCardHandler>();
+builder.Services.AddScoped<ICommandHandler<CreateBoardInviteCommand>, CreateBoardInviteHandler>();
+builder.Services.AddScoped<IQueryHandler<GetPendingInvitesForUserQuery, List<Projectboard.Application.Dtos.InviteDto>>, GetPendingInvitesForUserHandler>();
+builder.Services.AddScoped<ICommandHandler<RespondToInviteCommand>, RespondToInviteHandler>();
+builder.Services.AddScoped<IQueryHandler<GetBoardMembersQuery, List<Projectboard.Application.Dtos.UserDto>>, GetBoardMembersHandler>();
+builder.Services.AddScoped<ICommandHandler<AddCommentCommand, Guid>, AddCommentHandler>();
+builder.Services.AddScoped<ICommandHandler<DeleteCommentCommand>, DeleteCommentHandler>();
+builder.Services.AddScoped<ICommandHandler<SeedDemoBoardCommand, Guid>, SeedDemoBoardHandler>();
 
 // JWT auth
 var jwtSection = builder.Configuration.GetSection("Jwt");

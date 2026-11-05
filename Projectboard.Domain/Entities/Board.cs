@@ -6,6 +6,7 @@ namespace Projectboard.Domain.Entities
     {
         private readonly List<Column> _columns = new();
         private readonly List<ActivityEntry> _activity = new();
+        private readonly List<BoardMember> _members = new();
 
         public Guid Id { get; private set; }
         public string Name { get; private set; } = "New Column";
@@ -14,6 +15,7 @@ namespace Projectboard.Domain.Entities
 
         public IReadOnlyCollection<Column> Columns => _columns.AsReadOnly();
         public IReadOnlyCollection<ActivityEntry> Activity => _activity.AsReadOnly();
+        public IReadOnlyCollection<BoardMember> Members => _members.AsReadOnly();
 
         private Board() { } // EF Core
 
@@ -25,18 +27,42 @@ namespace Projectboard.Domain.Entities
             CreatedAt = createdAt;
         }
 
-        public static Board Create(string name, Guid ownerId)
+        public static Board Create(
+            string name,
+            Guid ownerId,
+            string todoTitle = "To Do",
+            string inProgressTitle = "In Progress",
+            string doneTitle = "Done")
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
             var board = new Board(Guid.NewGuid(), name, ownerId, DateTime.UtcNow);
 
-            // Seed with the standard three columns, matching the frontend's default layout
-            board._columns.Add(Column.Create(board.Id, "To Do", order: 0, isFixed: false));
-            board._columns.Add(Column.Create(board.Id, "In Progress", order: 1, isFixed: false));
-            board._columns.Add(Column.Create(board.Id, "Done", order: 2, isFixed: true));
+            board._columns.Add(Column.Create(board.Id, todoTitle, order: 0, isFixed: false));
+            board._columns.Add(Column.Create(board.Id, inProgressTitle, order: 1, isFixed: false));
+            board._columns.Add(Column.Create(board.Id, doneTitle, order: 2, isFixed: true));
+
+            board._members.Add(BoardMember.Create(board.Id, ownerId, BoardRole.Owner));
 
             return board;
+        }
+
+        public bool HasAccess(Guid userId) => _members.Any(m => m.UserId == userId);
+
+        public bool IsOwner(Guid userId) => _members.Any(m => m.UserId == userId && m.Role == BoardRole.Owner);
+
+        public void AddMember(Guid userId, BoardRole role)
+        {
+            if (_members.Any(m => m.UserId == userId)) return; // already a member, no-op
+            _members.Add(BoardMember.Create(Id, userId, role));
+        }
+
+        public void RemoveMember(Guid userId)
+        {
+            var member = _members.FirstOrDefault(m => m.UserId == userId);
+            if (member is null) return;
+            if (member.Role == BoardRole.Owner) throw new InvalidOperationException("Cannot remove the board's owner.");
+            _members.Remove(member);
         }
 
         public void Rename(string name)
@@ -73,7 +99,7 @@ namespace Projectboard.Domain.Entities
             column.Rename(title);
         }
 
-        public void LogActivity(string message, Guid authorId, string authorName, string v)
+        public void LogActivity(string message, Guid authorId, string authorName)
         {
             _activity.Insert(0, ActivityEntry.Create(Id, message, authorId, authorName));
 

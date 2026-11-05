@@ -16,7 +16,7 @@ namespace Projectboard.Application.Features.Board.Queries.GetBoardForUser
 
         public Result<List<BoardSummaryDto>> Handle(GetBoardsForUserQuery query)
         {
-            var boards = _boardRepository.GetByOwnerId(query.OwnerId);
+            var boards = _boardRepository.GetBoardsForUser(query.OwnerId);
 
             var dtos = boards.Select(b => new BoardSummaryDto(
                 b.Id,

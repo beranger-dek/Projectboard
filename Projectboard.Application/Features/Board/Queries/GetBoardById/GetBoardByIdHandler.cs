@@ -24,9 +24,9 @@ namespace Projectboard.Application.Features.Board.Queries.GetBoardById
                 return BoardErrors.NotFound;
             }
 
-            if (board.OwnerId != query.RequestingUserId)
+            if (!board.HasAccess(query.RequestingUserId))
             {
-                return BoardErrors.NotOwner;
+                return BoardErrors.NotAMember;
             }
 
             var dto = new BoardDetailDto(

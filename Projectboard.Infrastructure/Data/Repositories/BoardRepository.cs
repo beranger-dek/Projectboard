@@ -15,15 +15,17 @@ namespace Projectboard.Infrastructure.Data.Repositories
 
         public Board? GetById(Guid id) =>
             _db.Boards
+                .Include(b => b.Members)
                 .Include(b => b.Columns).ThenInclude(c => c.Cards).ThenInclude(c => c.Assignments)
                 .Include(b => b.Columns).ThenInclude(c => c.Cards).ThenInclude(c => c.Comments)
                 .Include(b => b.Activity)
                 .FirstOrDefault(b => b.Id == id);
 
-        public IReadOnlyCollection<Board> GetByOwnerId(Guid ownerId) =>
+        public IReadOnlyCollection<Board> GetBoardsForUser(Guid userId) =>
             _db.Boards
+                .Include(b => b.Members)
                 .Include(b => b.Columns).ThenInclude(c => c.Cards)
-                .Where(b => b.OwnerId == ownerId)
+                .Where(b => b.Members.Any(m => m.UserId == userId))
                 .ToList();
 
         public void Add(Board board) => _db.Boards.Add(board);

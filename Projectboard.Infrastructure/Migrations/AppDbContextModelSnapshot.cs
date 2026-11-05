@@ -74,6 +74,54 @@ namespace Projectboard.Infrastructure.Migrations
                     b.ToTable("Boards");
                 });
 
+            modelBuilder.Entity("Projectboard.Domain.Entities.BoardInvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BoardId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("InvitedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("InvitedUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BoardInvites");
+                });
+
+            modelBuilder.Entity("Projectboard.Domain.Entities.BoardMember", b =>
+                {
+                    b.Property<Guid>("BoardId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("BoardId", "UserId");
+
+                    b.ToTable("BoardMembers");
+                });
+
             modelBuilder.Entity("Projectboard.Domain.Entities.Card", b =>
                 {
                     b.Property<Guid>("Id")
@@ -131,7 +179,6 @@ namespace Projectboard.Infrastructure.Migrations
             modelBuilder.Entity("Projectboard.Domain.Entities.Column", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("BoardId")
@@ -158,7 +205,6 @@ namespace Projectboard.Infrastructure.Migrations
             modelBuilder.Entity("Projectboard.Domain.Entities.Comment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("AuthorId")
@@ -223,6 +269,15 @@ namespace Projectboard.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Projectboard.Domain.Entities.BoardMember", b =>
+                {
+                    b.HasOne("Projectboard.Domain.Entities.Board", null)
+                        .WithMany("Members")
+                        .HasForeignKey("BoardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Projectboard.Domain.Entities.Card", b =>
                 {
                     b.HasOne("Projectboard.Domain.Entities.Column", null)
@@ -264,6 +319,8 @@ namespace Projectboard.Infrastructure.Migrations
                     b.Navigation("Activity");
 
                     b.Navigation("Columns");
+
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("Projectboard.Domain.Entities.Card", b =>

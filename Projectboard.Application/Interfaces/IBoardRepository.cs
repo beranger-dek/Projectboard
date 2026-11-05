@@ -8,7 +8,7 @@ namespace Projectboard.Application.Interfaces
     public interface IBoardRepository
     {
         Board? GetById(Guid id);
-        IReadOnlyCollection<Board> GetByOwnerId(Guid ownerId);
+        IReadOnlyCollection<Board> GetBoardsForUser(Guid userId);
         void Add(Board board);
         void Remove(Board board);
         void SaveChanges();

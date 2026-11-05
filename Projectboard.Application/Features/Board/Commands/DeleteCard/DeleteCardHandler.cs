@@ -18,7 +18,7 @@ namespace Projectboard.Application.Features.Board.Commands.DeleteCard
         {
             var board = _boardRepository.GetById(command.BoardId);
             if (board is null) return BoardErrors.NotFound;
-            if (board.OwnerId != command.RequestingUserId) return BoardErrors.NotOwner;
+            if (!board.HasAccess(command.RequestingUserId)) return BoardErrors.NotAMember;
 
             var column = board.Columns.FirstOrDefault(c => c.Id == command.ColumnId);
             if (column is null) return BoardErrors.ColumnNotFound;
@@ -27,7 +27,7 @@ namespace Projectboard.Application.Features.Board.Commands.DeleteCard
             if (card is null) return BoardErrors.CardNotFound;
 
             column.RemoveCard(command.CardId);
-            board.LogActivity($"deleted \"{card.Title}\" from {column.Title}", command.RequestingUserId, command.RequestingUserName, "");
+            board.LogActivity($"deleted \"{card.Title}\" from {column.Title}", command.RequestingUserId, command.RequestingUserName);
 
             _boardRepository.SaveChanges();
 

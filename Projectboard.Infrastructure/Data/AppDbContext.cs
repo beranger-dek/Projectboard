@@ -14,6 +14,8 @@ namespace Projectboard.Infrastructure.Data
         public DbSet<CardAssignment> CardAssignments => Set<CardAssignment>();
         public DbSet<Comment> Comments => Set<Comment>();
         public DbSet<ActivityEntry> ActivityEntries => Set<ActivityEntry>();
+        public DbSet<BoardMember> BoardMembers => Set<BoardMember>();
+        public DbSet<BoardInvite> BoardInvites => Set<BoardInvite>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

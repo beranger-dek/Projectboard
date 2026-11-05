@@ -18,7 +18,7 @@ namespace Projectboard.Application.Features.Board.Commands.DeleteColumn
         {
             var board = _boardRepository.GetById(command.BoardId);
             if (board is null) return BoardErrors.NotFound;
-            if (board.OwnerId != command.RequestingUserId) return BoardErrors.NotOwner;
+            if (!board.HasAccess(command.RequestingUserId)) return BoardErrors.NotAMember;
 
             var column = board.Columns.FirstOrDefault(c => c.Id == command.ColumnId);
             if (column is null) return BoardErrors.ColumnNotFound;

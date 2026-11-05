@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Hosting;
 using Projectboard.Api.Controllers;
 using Projectboard.Application.Features.Board.Commands.AddCard;
 using Projectboard.Application.Features.Board.Commands.AddColumn;
@@ -15,6 +16,10 @@ using Projectboard.Application.Features.Board.Commands.UnassignUserFromCard;
 using Projectboard.Application.Features.Board.Commands.UpdateCard;
 using Projectboard.Application.Features.Board.Queries.GetBoardById;
 using Projectboard.Application.Features.Board.Queries.GetBoardForUser;
+using Projectboard.Application.Features.Board.Queries.GetBoardMembers;
+using Projectboard.Application.Features.Board.Commands.AddComment;
+using Projectboard.Application.Features.Board.Commands.DeleteComment;
+using Projectboard.Application.Features.Board.Commands.SeedDemoBoard;
 using Projectboard.Domain.Entities;
 using Projectboard.Infrastructure.Cqs;
 using Projectboard.Tools.CommandQuerySeparation;
@@ -29,11 +34,13 @@ namespace Projectboard.Api.Controllers
     {
         private readonly ICommandDispatcher _commandDispatcher;
         private readonly IQueryDispatcher _queryDispatcher;
+        private readonly IHostEnvironment _env;
 
-        public BoardsController(ICommandDispatcher commandDispatcher, IQueryDispatcher queryDispatcher)
+        public BoardsController(ICommandDispatcher commandDispatcher, IQueryDispatcher queryDispatcher, IHostEnvironment env)
         {
             _commandDispatcher = commandDispatcher;
             _queryDispatcher = queryDispatcher;
+            _env = env;
         }
 
         public record CreateBoardRequest(string Name);
@@ -44,6 +51,7 @@ namespace Projectboard.Api.Controllers
         public record MoveCardRequest(Guid SourceColumnId, Guid TargetColumnId, int TargetIndex);
         public record UpdateCardRequest(string? Title, string? Description, bool DueDateProvided, DateTime? DueDate, string? Priority, string? ColorId);
         public record AssignUserRequest(Guid UserId);
+        public record AddCommentRequest(string Text);
 
 
         private Guid CurrentUserId =>
@@ -100,6 +108,14 @@ namespace Projectboard.Api.Controllers
                 return result.Error.Code == "Board.NotFound" ? NotFound() : Forbid();
             }
 
+            return Ok(result.Data);
+        }
+
+        [HttpGet("{boardId:guid}/members")]
+        public IActionResult GetMembers(Guid boardId)
+        {
+            var result = _queryDispatcher.Dispatch(new GetBoardMembersQuery(boardId, CurrentUserId));
+            if (result.IsFailure) return BadRequest(new { code = result.Error.Code, message = result.Error.Description });
             return Ok(result.Data);
         }
 
@@ -184,6 +200,33 @@ namespace Projectboard.Api.Controllers
             var result = _commandDispatcher.Dispatch(new UnassignUserFromCardCommand(boardId, CurrentUserId, columnId, cardId, userId));
             if (result.IsFailure) return BadRequest(new { code = result.Error.Code, message = result.Error.Description });
             return NoContent();
+        }
+
+        [HttpPost("{boardId:guid}/columns/{columnId:guid}/cards/{cardId:guid}/comments")]
+        public IActionResult AddComment(Guid boardId, Guid columnId, Guid cardId, AddCommentRequest request)
+        {
+            var command = new AddCommentCommand(boardId, CurrentUserId, CurrentUserName, columnId, cardId, request.Text);
+            var result = _commandDispatcher.Dispatch(command);
+            if (result.IsFailure) return BadRequest(new { code = result.Error.Code, message = result.Error.Description });
+            return Ok(new { id = result.Data });
+        }
+
+        [HttpDelete("{boardId:guid}/columns/{columnId:guid}/cards/{cardId:guid}/comments/{commentId:guid}")]
+        public IActionResult DeleteComment(Guid boardId, Guid columnId, Guid cardId, Guid commentId)
+        {
+            var result = _commandDispatcher.Dispatch(new DeleteCommentCommand(boardId, CurrentUserId, columnId, cardId, commentId));
+            if (result.IsFailure) return BadRequest(new { code = result.Error.Code, message = result.Error.Description });
+            return NoContent();
+        }
+
+        [HttpPost("seed-demo")]
+        public IActionResult SeedDemo()
+        {
+            if (!_env.IsDevelopment()) return NotFound();
+
+            var result = _commandDispatcher.Dispatch(new SeedDemoBoardCommand(CurrentUserId, CurrentUserName));
+            if (result.IsFailure) return BadRequest(new { code = result.Error.Code, message = result.Error.Description });
+            return Ok(new { id = result.Data });
         }
     }
 }
