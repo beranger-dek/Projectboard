@@ -11,15 +11,18 @@ namespace Projectboard.Application.Features.Board.Commands.CreateBoardInvite
         private readonly IBoardRepository _boardRepository;
         private readonly IUserRepository _userRepository;
         private readonly IBoardInviteRepository _inviteRepository;
+        private readonly IEmailSender _emailSender;
 
         public CreateBoardInviteHandler(
             IBoardRepository boardRepository,
             IUserRepository userRepository,
-            IBoardInviteRepository inviteRepository)
+            IBoardInviteRepository inviteRepository,
+            IEmailSender emailSender)
         {
             _boardRepository = boardRepository;
             _userRepository = userRepository;
             _inviteRepository = inviteRepository;
+            _emailSender = emailSender;
         }
 
         public Result Handle(CreateBoardInviteCommand command)
@@ -37,6 +40,18 @@ namespace Projectboard.Application.Features.Board.Commands.CreateBoardInvite
             var invite = BoardInvite.Create(board.Id, invitee.Id, command.RequestingUserId);
             _inviteRepository.Add(invite);
             _inviteRepository.SaveChanges();
+
+            if (invitee.EmailNotificationsEnabled)
+            {
+                var inviter = _userRepository.GetById(command.RequestingUserId);
+                var inviterName = inviter?.Name ?? "Someone";
+
+                _emailSender.Send(
+                    invitee.Email,
+                    invitee.Name,
+                    $"{inviterName} invited you to the board \"{board.Name}\"",
+                    $"Hi {invitee.Name},\n\n{inviterName} invited you to collaborate on the board \"{board.Name}\" on ProjectBoard.\nOpen your mailbox in the app to accept or decline this invite.\n\n— ProjectBoard");
+            }
 
             return Result.Success();
         }

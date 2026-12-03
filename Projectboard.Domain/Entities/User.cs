@@ -11,16 +11,18 @@ namespace Projectboard.Domain.Entities
         public string Email { get; private set; }
         public string PasswordHash { get; private set; }
         public string AvatarColor { get; private set; } = string.Empty;
+        public bool EmailNotificationsEnabled { get; private set; } = true;
 
         private User() { } // EF Core
 
-        private User(Guid id, string name, string email, string passwordHash, string avatarColor)
+        private User(Guid id, string name, string email, string passwordHash, string avatarColor, bool emailNotificationsEnabled)
         {
             Id = id;
             Name = name;
             Email = email;
             PasswordHash = passwordHash;
             AvatarColor = avatarColor;
+            EmailNotificationsEnabled = emailNotificationsEnabled;
         }
 
         public static User Create(string name, string email, string passwordHash, string avatarColor)
@@ -30,7 +32,7 @@ namespace Projectboard.Domain.Entities
             ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash);
             ArgumentException.ThrowIfNullOrWhiteSpace(avatarColor);
 
-            return new User(Guid.NewGuid(), name, email, passwordHash, avatarColor);
+            return new User(Guid.NewGuid(), name, email, passwordHash, avatarColor, emailNotificationsEnabled: true);
         }
 
         public void Rename(string name)
@@ -43,6 +45,11 @@ namespace Projectboard.Domain.Entities
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(avatarColor);
             AvatarColor = avatarColor;
+        }
+
+        public void UpdateNotificationPreferences(bool emailNotificationsEnabled)
+        {
+            EmailNotificationsEnabled = emailNotificationsEnabled;
         }
     }
 }

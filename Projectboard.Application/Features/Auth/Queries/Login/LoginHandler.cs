@@ -40,7 +40,7 @@ namespace Projectboard.Application.Features.Auth.Queries.Login
             }
 
             var token = _tokenService.GenerateToken(user);
-            var dto = new AuthResultDto(token, new UserDto(user.Id, user.Name, user.Email, user.AvatarColor));
+            var dto = new AuthResultDto(token, new UserDto(user.Id, user.Name, user.Email, user.AvatarColor, user.EmailNotificationsEnabled));
 
             return Result<AuthResultDto>.Success(dto);
         }

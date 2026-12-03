@@ -18,6 +18,7 @@ namespace Projectboard.Infrastructure.Data.Configurations
             builder.HasIndex(u => u.Email).IsUnique();
             builder.Property(u => u.PasswordHash).IsRequired();
             builder.Property(u => u.AvatarColor).IsRequired().HasMaxLength(20);
+            builder.Property(u => u.EmailNotificationsEnabled).IsRequired().HasDefaultValue(true);
         }
     }
 }

@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Projectboard.Application.Features.Users.Queries.GetAllUsers;
 using Projectboard.Tools.CommandQuerySeparation;
 using Projectboard.Application.Features.Users.Commands.UpdateProfile;
+using Projectboard.Application.Features.Users.Commands.UpdateNotificationPreferences;
+using Projectboard.Application.Features.Users.Queries.GetUpcomingCardsForUser;
 using System.Security.Claims;
 
 namespace Projectboard.Api.Controllers
@@ -32,6 +34,23 @@ namespace Projectboard.Api.Controllers
             var result = _commandDispatcher.Dispatch(new UpdateProfileCommand(CurrentUserId, request.Name, request.AvatarColor));
             if (result.IsFailure) return BadRequest(new { code = result.Error.Code, message = result.Error.Description });
             return NoContent();
+        }
+
+        public record UpdateNotificationPreferencesRequest(bool EmailNotificationsEnabled);
+
+        [HttpPatch("me/notifications")]
+        public IActionResult UpdateNotificationPreferences(UpdateNotificationPreferencesRequest request)
+        {
+            var result = _commandDispatcher.Dispatch(new UpdateNotificationPreferencesCommand(CurrentUserId, request.EmailNotificationsEnabled));
+            if (result.IsFailure) return BadRequest(new { code = result.Error.Code, message = result.Error.Description });
+            return NoContent();
+        }
+
+        [HttpGet("me/upcoming-cards")]
+        public IActionResult GetUpcomingCards()
+        {
+            var result = _queryDispatcher.Dispatch(new GetUpcomingCardsForUserQuery(CurrentUserId));
+            return Ok(result.Data);
         }
 
         [HttpGet]

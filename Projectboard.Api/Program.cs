@@ -24,6 +24,7 @@ using Projectboard.Infrastructure.Cqs;
 using Projectboard.Infrastructure.Data;
 using Projectboard.Infrastructure.Data.Repositories;
 using Projectboard.Infrastructure.Security;
+using Projectboard.Infrastructure.Notifications;
 using Projectboard.Tools.CommandQuerySeparation;
 using System.Text;
 using Projectboard.Application.Features.Board.Commands.CreateBoardInvite;
@@ -34,6 +35,8 @@ using Projectboard.Application.Features.Board.Commands.AddComment;
 using Projectboard.Application.Features.Board.Commands.DeleteComment;
 using Projectboard.Application.Features.Board.Commands.SeedDemoBoard;
 using Projectboard.Application.Features.Users.Commands.UpdateProfile;
+using Projectboard.Application.Features.Users.Commands.UpdateNotificationPreferences;
+using Projectboard.Application.Features.Users.Queries.GetUpcomingCardsForUser;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -74,6 +77,10 @@ builder.Services.AddScoped<IBoardInviteRepository, BoardInviteRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
+// Notifications — dev/demo sender that logs instead of actually sending;
+// swap for a real provider (SendGrid, SMTP...) before going to production.
+builder.Services.AddScoped<IEmailSender, ConsoleEmailSender>();
+
 // CQS dispatchers
 builder.Services.AddScoped<ICommandDispatcher, CommandDispatcher>();
 builder.Services.AddScoped<IQueryDispatcher, QueryDispatcher>();
@@ -104,6 +111,8 @@ builder.Services.AddScoped<ICommandHandler<AddCommentCommand, Guid>, AddCommentH
 builder.Services.AddScoped<ICommandHandler<DeleteCommentCommand>, DeleteCommentHandler>();
 builder.Services.AddScoped<ICommandHandler<SeedDemoBoardCommand, Guid>, SeedDemoBoardHandler>();
 builder.Services.AddScoped<ICommandHandler<UpdateProfileCommand>, UpdateProfileHandler>();
+builder.Services.AddScoped<ICommandHandler<UpdateNotificationPreferencesCommand>, UpdateNotificationPreferencesHandler>();
+builder.Services.AddScoped<IQueryHandler<GetUpcomingCardsForUserQuery, List<Projectboard.Application.Dtos.UpcomingCardDto>>, GetUpcomingCardsForUserHandler>();
 
 // JWT auth
 var jwtSection = builder.Configuration.GetSection("Jwt");

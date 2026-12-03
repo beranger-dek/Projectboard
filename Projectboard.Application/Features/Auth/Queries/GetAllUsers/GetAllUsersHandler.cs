@@ -17,7 +17,7 @@ namespace Projectboard.Application.Features.Users.Queries.GetAllUsers
         public Result<List<UserDto>> Handle(GetAllUsersQuery query)
         {
             var users = _userRepository.GetAll()
-                .Select(u => new UserDto(u.Id, u.Name, u.Email, u.AvatarColor))
+                .Select(u => new UserDto(u.Id, u.Name, u.Email, u.AvatarColor, u.EmailNotificationsEnabled))
                 .ToList();
 
             return Result<List<UserDto>>.Success(users);

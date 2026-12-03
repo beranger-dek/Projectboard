@@ -4,5 +4,5 @@ using System.Text;
 
 namespace Projectboard.Application.Dtos
 {
-    public record UserDto(Guid Id, string Name, string Email, string AvatarColor);
+    public record UserDto(Guid Id, string Name, string Email, string AvatarColor, bool EmailNotificationsEnabled);
 }
