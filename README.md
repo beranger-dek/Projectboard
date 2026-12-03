@@ -132,7 +132,24 @@ Projectboard.Tools/
 
 ## Roadmap
 
-- Real-time sync across clients (SignalR)
-- Containerized deployment (Docker / Azure)
-- Automated test suite (unit + integration)
-- Production security hardening (refresh tokens, rate limiting, secrets management)
+Priority legend: 🔴 blocker for "it just runs" · 🟡 important polish · 🟢 nice-to-have extension
+
+### 🔴 Make it trivially runnable
+- [ ] Docker Compose: SQL Server + API in one `docker compose up`, no local SQL Server / .NET install required
+- [ ] Deploy a live, hosted demo (Render / Railway / Fly.io) and link it at the top of this README — the single highest-impact item for someone who won't clone and run the code
+- [ ] Wire the existing `seed-demo` endpoint into the setup flow so a fresh instance has data immediately
+
+### 🔴 Correctness & safety
+- [ ] Enforce `BoardRole` (Owner/Member) server-side — any member can currently delete a board or remove other members
+- [ ] Backend test project (xUnit) — handler-level and domain-entity tests; none exist yet
+- [ ] JWT refresh tokens + short-lived access tokens (currently a single long-lived token)
+- [ ] Rate limiting on `/auth/login` and `/auth/register`
+
+### 🟡 Polish
+- [ ] Forgot/reset password flow
+- [ ] GitHub Actions CI: build + test on push
+- [ ] Move the JWT key and connection string to user-secrets / environment variables for anything beyond local dev
+
+### 🟢 Nice-to-have extensions
+- [ ] "Due date approaching" email reminder (reuses the `IEmailSender` abstraction already in place)
+- [ ] Real-time sync across clients (SignalR)
